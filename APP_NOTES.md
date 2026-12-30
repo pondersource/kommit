@@ -7,8 +7,10 @@ What is specific to this app. The rules that all our forks share are in
   branch `master`
 - **Live site:** none yet. Read [REDISTRIBUTION.md](REDISTRIBUTION.md) before
   you publish one. A published site also needs `/atomic-sdk/`, built as in
-  Webmarks' `pages.yml`, and real values for the `XXXXX` entries of
-  `.env-sample`.
+  Webmarks' `pages.yml`, and real values for some entries of
+  `.env-sample`: those with `XXXXX`, the example decks (`KOM_VITRINE_…_URL`,
+  which now point to Rosano's site) and the empty `KOM_VITRINE_INFINITE_URL`
+  video.
 
 ## Install
 
