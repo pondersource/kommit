@@ -1,0 +1,7 @@
+RSReplacedChangedText: "“%@” was also changed on another device. That version is shown now."
+RSReplacedRemovedText: "“%@” was removed on another device. You had changed it here."
+RSReplacedReturnedText: "“%@” is back. You removed it here, but it was changed on another device."
+RSReplacedRestoreButtonText: Use my version
+RSReplacedRemoveButtonText: Remove it again
+RSReplacedKeepButtonText: Keep it as it is
+RSReplacedLeaveButtonText: Leave it removed

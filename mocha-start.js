@@ -8,7 +8,16 @@ global.FileReader = require('filereader');
 
 	before(async function() {
 		global.ZDRTestingWrap = await require('zerodatawrap').ZDRWrap({
-			ZDRParamLibrary: require('remotestoragejs'),
+			ZDRParamLibrary: (function () {
+				const RemoteStorage = require('remotestoragejs');
+
+				// zerodatawrap recognizes rs.js by an own property that this build does not list
+				return Object.assign(function (config) {
+					return new RemoteStorage(config);
+				}, {
+					Unauthorized: RemoteStorage.Unauthorized,
+				});
+			})(),
 			ZDRParamScopes: [{
 				ZDRScopeKey: 'App',
 				ZDRScopeDirectory: 'kommit',
@@ -173,5 +182,18 @@ global.FileReader = require('filereader');
 
 	}).map(function (e) {
 		return global[e.shift()] = e.pop();
+	});
+})();
+
+// The interface tests run in Zombie, which is older than what rs.js needs from a browser.
+(function KOMMochaBrowser() {
+	if (process.env.OLSK_SPEC_MOCHA_INTERFACE !== 'true' || !global.browser) {
+		return;
+	}
+
+	browser.on('active', function (window) {
+		['TextEncoder', 'TextDecoder', 'AbortController', 'AbortSignal', 'Headers', 'structuredClone'].forEach(function (e) {
+			window[e] = window[e] || global[e];
+		});
 	});
 })();

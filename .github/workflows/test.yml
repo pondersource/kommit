@@ -1,0 +1,33 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            acceptance/package-lock.json
+      # The OLSK packages come from GitHub, and npm writes them down as ssh addresses
+      - run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+      - run: npm ci --ignore-scripts
+      - run: cp .env-sample .env
+      - run: npm run postinstall
+      - run: npm test -- --ci
+      - run: npm run build
+      - run: npm run export
+      - run: npm ci --prefix acceptance
+      - run: npx --prefix acceptance playwright install --with-deps chromium
+      - run: npm --prefix acceptance test

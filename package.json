@@ -1,35 +1,34 @@
 {
   "scripts": {
     "postinstall": "olsk-bundle tidy && node ./package-postinstall.js",
-    
     "setup": "npm install --no-save && olsk-bundle",
-    
     "start": "olsk-express",
-
     "test": "olsk-spec",
-
     "build": "olsk-rollup",
-    "watch": "olsk-rollup-watch"
+    "watch": "olsk-rollup-watch",
+    "export": "node tools/static-export.js dist"
   },
   "dependencies": {
     "OLSKPithVitrine": "olsk/OLSKPithVitrine",
-
     "OLSKPithGuide": "olsk/OLSKPithGuide",
-
     "OLSKPithApp": "olsk/OLSKPithApp",
     "OLSKCatalog": "olsk/OLSKCatalog",
     "OLSKLocalStorage": "olsk/OLSKLocalStorage",
     "OLSKMoment": "olsk/OLSKMoment",
     "vmsg": "latest",
     "d3-scale": "3.x",
-
     "OLSKRobots": "olsk/OLSKRobots",
-
-    "OLSKServiceWorker": "olsk/OLSKServiceWorker"
+    "OLSKServiceWorker": "olsk/OLSKServiceWorker",
+    "remotestoragejs": "file:vendor/remotestoragejs-2.0.0-beta.10-pondersource.15.tgz",
+    "remotestorage-widget": "file:vendor/remotestorage-widget-1.8.2-pondersource.6-atomic.1.tgz"
   },
   "devDependencies": {
     "OLSKPithToolchain": "olsk/OLSKPithToolchain",
     "OLSKRollupScaffold": "olsk/OLSKRollupScaffold",
     "filereader": "latest"
+  },
+  "overrides": {
+    "magic-string": "0.30.21",
+    "remotestoragejs": "$remotestoragejs"
   }
 }

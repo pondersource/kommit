@@ -297,7 +297,14 @@ const mod = {
 	},
 
 	SyncUpdateCard (inputData) {
+		const selected = mod._OLSKCatalog.modPublic.OLSKCatalogDataItemSelected();
+
 		mod._OLSKCatalog.modPublic.OLSKCatalogUpdate(inputData);
+
+		// Otherwise the next key press would save the old version again
+		if (selected && selected.KOMCardID === inputData.KOMCardID) {
+			mod._OLSKCatalog.modPublic.OLSKCatalogSelect(inputData);
+		}
 	},
 
 	SyncDeleteCard (inputData) {

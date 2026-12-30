@@ -3,6 +3,11 @@
 		if (!require('fs').existsSync(path)) {
 			return;
 		}
+
+		// Written for an older rs.js than the one in vendor/
+		if (path.match('remotestoragejs')) {
+			return;
+		}
 		
 		Object.entries(patches).forEach(function ([search, replace]) {
 			require('fs').writeFileSync(path, require('OLSKString').OLSKStringPatch(
@@ -25,4 +30,6 @@
 		'ROCORootLink',
 		'vmsg',
 	], require('path').join(__dirname, 'node_modules'), require('path').join(__dirname, 'os-app/_shared/__external'));
+
+	require('./os-app/_shared/RSStorage/copy-scripts.js')(__dirname);
 })();

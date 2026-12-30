@@ -8,6 +8,10 @@ _Augment your memory_
 
 <a href="https://kommit.rosano.ca/review"><img alt="Open app" src="http://static.rosano.ca/_shared/_RCSAppButton.svg" /></a>
 
+## About this fork
+
+This is Ponder Source's fork of [Rosano's Kommit](https://github.com/rosano/kommit). Your flashcards can be saved on remoteStorage, Nextcloud, Solid, Linked Web Storage, Atomic, NextGraph, Dropbox, Google Drive or OneDrive: press the cloud button to choose. [APP_NOTES.md](APP_NOTES.md) describes what is different, and how to install and test this version.
+
 ## Architecture
 
 The project follows a [Universal folder structure](https://ref.rosano.ca/01f71kp52knc5nnv08qr9kzj3m) and is a large collection of mostly small modules or functions that are put together using [Svelte](https://svelte.dev) and [Rollup](https://rollupjs.org). With the exception of a few 'global' or 'magic' things such as the localization function `OLSKLocalized`, most resources used by a module should be in the same folder or referenced by path name.
@@ -78,7 +82,7 @@ Help me keep creating projects that are public, accessible for free, and open-so
 
 ## License
 
-The code is released under a [Hippocratic License](https://firstdonoharm.dev), modified to exclude its use for surveillance capitalism and also to require large for-profit entities to purchase a paid license.
+The code is released under the [GNU Affero General Public License v3.0](LICENSE). See also [REDISTRIBUTION.md](REDISTRIBUTION.md).
 
 ## Questions
 

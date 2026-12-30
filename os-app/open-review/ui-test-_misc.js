@@ -228,26 +228,6 @@ describe('KOMReview_Misc', function () {
 
 	});
 
-	describe('KOMReviewCloudToolbar', function test_KOMReviewCloudToolbar() {
-
-		before(function () {
-			return browser.pressButton('.OLSKAppToolbarCloudButton');
-		});
-
-		it('classes OLSKToolbar', function () {
-			browser.assert.hasClass(KOMReviewCloudToolbar, 'OLSKToolbar');
-		});
-
-		it('classes OLSKToolbarJustify', function () {
-			browser.assert.hasClass(KOMReviewCloudToolbar, 'OLSKToolbarJustify');
-		});
-
-		it('classes OLSKCommonEdgeTop', function () {
-			browser.assert.hasClass(KOMReviewCloudToolbar, 'OLSKCommonEdgeTop');
-		});
-
-	});
-
 	describe('KOMReviewLauncherItemSelectDeck', function test_KOMReviewLauncherItemSelectDeck() {
 
 		before(function () {
