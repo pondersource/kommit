@@ -1,8 +1,8 @@
 # NODE
 node_modules
-package-lock.json
 
 # BUILD
+dist
 **/__*/*
 .static
 
@@ -12,3 +12,6 @@ package-lock.json
 # LOCAL
 .env*
 !.env-sample
+
+# TESTS
+test-results

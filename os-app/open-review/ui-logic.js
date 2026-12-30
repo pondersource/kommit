@@ -372,6 +372,38 @@ const mod = {
 		}, '');
 	},
 
+	KOMReviewDeckIDFromPath (inputData) {
+		if (typeof inputData !== 'string') {
+			throw new Error('KOMErrorInputNotValid');
+		}
+
+		return (inputData.match(new RegExp(`^/?${ KOMDeck.KOMDeckDirectory() }/([^/]+)/`)) || []).pop() || null;
+	},
+
+	// Someone studied the same card on two devices. The answers of both are kept,
+	// and the schedule follows the last answer.
+	KOMReviewSpacingCombine (param1, param2) {
+		if (KOMSpacing.KOMSpacingErrors(param1) || KOMSpacing.KOMSpacingErrors(param2)) {
+			throw new Error('KOMErrorInputNotValid');
+		}
+
+		const uKey = function (e) {
+			return e.KOMChronicleResponseDate.valueOf();
+		};
+
+		const uLast = function (e) {
+			return Math.max(0, ...e.KOMSpacingChronicles.map(uKey));
+		};
+
+		return Object.assign({}, uLast(param1) > uLast(param2) ? param1 : param2, {
+			KOMSpacingChronicles: Array.from(new Map(param1.KOMSpacingChronicles.concat(param2.KOMSpacingChronicles).map(function (e) {
+				return [uKey(e), e];
+			})).values()).sort(function (a, b) {
+				return uKey(a) - uKey(b);
+			}),
+		});
+	},
+
 };
 
 export default mod;

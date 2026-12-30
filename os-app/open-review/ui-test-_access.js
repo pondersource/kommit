@@ -5,7 +5,6 @@ Object.entries({
 
 	KOMReviewViewportFooter: '.KOMReviewViewportFooter',
 
-	KOMReviewCloudToolbar: '.KOMReviewCloudToolbar',
 }).map(function (e) {
 	return global[e.shift()] = e.pop();
 });
@@ -42,10 +41,6 @@ describe('KOMReview_Access', function () {
 
 	it('shows KOMReviewViewportFooter', function () {
 		browser.assert.elements(KOMReviewViewportFooter, 1);
-	});
-
-	it('hides KOMReviewCloudToolbar', function () {
-		browser.assert.elements(KOMReviewCloudToolbar, 0);
 	});
 
 	it('shows OLSKAppToolbar', function () {
@@ -132,22 +127,6 @@ describe('KOMReview_Access', function () {
 
 		after(function () {
 			browser.pressButton('#TestLCHDebugCloseButton');
-		});
-
-	});
-
-	context('click OLSKAppToolbarCloudButton', function () {
-
-		before(function () {
-			return browser.pressButton('.OLSKAppToolbarCloudButton');
-		});
-
-		it('shows KOMReviewCloudToolbar', function () {
-			browser.assert.elements(KOMReviewCloudToolbar, 1);
-		});
-
-		it('shows OLSKCloud', function () {
-			browser.assert.elements('.OLSKCloud', 1);
 		});
 
 	});

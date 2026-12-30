@@ -50,101 +50,40 @@ describe('KOMReview_Cloud', function () {
 	
 	});
 
-	describe('OLSKCloud', function test_OLSKCloud() {
+	describe('RSStorage', function test_RSStorage() {
 
 		before(function () {
 			return browser.OLSKVisit(kDefaultRoute);
 		});
 
-		before(function () {
-			return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchConnected');
+		it('hides RSStorage', function () {
+			browser.assert.elements('.RSStorage[hidden] .rs-widget', 1);
 		});
 
-		before(function () {
-			return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchOnline');
-		});
-
-		before(function () {
-			return browser.pressButton('.OLSKAppToolbarCloudButton');
-		});
-
-		it('sets OLSKCloudStatusIdentityText', function () {
-			browser.assert.text('.OLSKCloudStatusIdentity', 'ZDR_FAKE_CLOUD_IDENTITY');
-		});
-
-		context('sync start', function () {
+		context('click OLSKAppToolbarCloudButton', function () {
 
 			before(function () {
-				browser.assert.elements('.OLSKCloudStatusSyncStartButton', 1);
-				browser.assert.elements('.OLSKCloudStatusSyncStopButton', 0);
+				return browser.pressButton('.OLSKAppToolbarCloudButton');
 			});
 
-			before(function () {
-				return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchSyncDidStart');
+			it('shows RSStorage', function () {
+				browser.assert.elements('.RSStorage:not([hidden]) .rs-widget', 1);
 			});
 
-			it('sets OLSKCloudStatusIsSyncing', function () {
-				browser.assert.elements('.OLSKCloudStatusSyncStartButton', 0);
-				browser.assert.elements('.OLSKCloudStatusSyncStopButton', 1);
-			});
-		
 		});
 
-		context('sync stop', function () {
+		context('click again', function () {
 
 			before(function () {
-				return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchSyncDidStop');
+				return browser.pressButton('.OLSKAppToolbarCloudButton');
 			});
 
-			it('sets OLSKCloudStatusIsSyncing', function () {
-				browser.assert.elements('.OLSKCloudStatusSyncStartButton', 1);
-				browser.assert.elements('.OLSKCloudStatusSyncStopButton', 0);
+			it('hides RSStorage', function () {
+				browser.assert.elements('.RSStorage[hidden]', 1);
 			});
-		
+
 		});
 
-		context('error', function () {
-
-			before(function () {
-				return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchError');
-			});
-
-			it('sets OLSKCloudErrorText', function () {
-				browser.assert.text('.OLSKCloudError', 'ZDR_FAKE_CLOUD_ERROR');
-			});
-		
-		});
-
-		context('write error', function () {
-
-			before(function () {
-				return browser.OLSKLauncherRun('ZDRLauncherItemFakeDispatchWriteError');
-			});
-
-			it('sets OLSKCloudErrorText', function () {
-				browser.assert.text('.OLSKCloudError', 'ZDR_FAKE_WRITE_ERROR');
-			});
-		
-		});
-
-		context('disconnect', function () {
-
-			before(function () {
-				browser.assert.elements('.OLSKCloudForm', 0);
-				browser.assert.elements('.OLSKCloudStatus', 1);
-			});
-
-			before(function () {
-				return browser.pressButton('.OLSKCloudStatusDisconnectButton');
-			});
-
-			it('sets OLSKCloudErrorText', function () {
-				browser.assert.elements('.OLSKCloudForm', 1);
-				browser.assert.elements('.OLSKCloudStatus', 0);
-			});
-		
-		});
-	
 	});
 
 });

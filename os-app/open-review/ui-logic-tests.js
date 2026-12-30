@@ -1034,3 +1034,61 @@ describe('KOMReviewDeckTXT', function test_KOMReviewDeckTXT() {
 	});
 
 });
+
+describe('KOMReviewDeckIDFromPath', function test_KOMReviewDeckIDFromPath() {
+
+	it('throws if not string', function () {
+		throws(function () {
+			mod.KOMReviewDeckIDFromPath(null);
+		}, /KOMErrorInputNotValid/);
+	});
+
+	it('returns the deck of any document in it', function () {
+		deepEqual(mod.KOMReviewDeckIDFromPath('kom_decks/alfa/main'), 'alfa');
+		deepEqual(mod.KOMReviewDeckIDFromPath('/kom_decks/alfa/kom_cards/2019-02-23/bravo/spacing-forward'), 'alfa');
+	});
+
+	it('returns null if none', function () {
+		deepEqual(mod.KOMReviewDeckIDFromPath('kom_settings/alfa'), null);
+	});
+
+});
+
+describe('KOMReviewSpacingCombine', function test_KOMReviewSpacingCombine() {
+
+	const uAnswered = function (days, interval) {
+		return StubSpacingObjectValid({
+			KOMSpacingID: 'alfa-forward',
+			KOMSpacingInterval: interval,
+			KOMSpacingChronicles: days.map(function (e) {
+				return StubChronicleObjectValid(new Date(`2019-02-${ e }T12:00:00Z`));
+			}),
+		});
+	};
+
+	const uDays = function (inputData) {
+		return inputData.KOMSpacingChronicles.map(function (e) {
+			return e.KOMChronicleResponseDate.toJSON().slice(8, 10);
+		});
+	};
+
+	it('throws if not valid', function () {
+		throws(function () {
+			mod.KOMReviewSpacingCombine({}, StubSpacingObjectValid());
+		}, /KOMErrorInputNotValid/);
+	});
+
+	it('keeps the answers of both once, in order', function () {
+		deepEqual(uDays(mod.KOMReviewSpacingCombine(uAnswered([10, 13], 1), uAnswered([10, 12], 2))), ['10', '12', '13']);
+	});
+
+	it('follows the schedule of the last answer', function () {
+		deepEqual(mod.KOMReviewSpacingCombine(uAnswered([10, 13], 1), uAnswered([10, 12], 2)).KOMSpacingInterval, 1);
+		deepEqual(mod.KOMReviewSpacingCombine(uAnswered([10, 12], 1), uAnswered([10, 13], 2)).KOMSpacingInterval, 2);
+	});
+
+	it('follows the second one if both have the same', function () {
+		deepEqual(mod.KOMReviewSpacingCombine(uAnswered([10], 1), uAnswered([10], 2)).KOMSpacingInterval, 2);
+	});
+
+});

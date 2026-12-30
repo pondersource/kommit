@@ -6,7 +6,8 @@ import { OLSK_SPEC_UI } from 'OLSKSpec';
 import OLSKRemoteStorage from 'OLSKRemoteStorage';
 import OLSKObject from 'OLSKObject';
 import OLSKServiceWorker from 'OLSKServiceWorker';
-import RemoteStorage from 'remotestoragejs';
+import RSStorage from '../_shared/RSStorage/main.js';
+import RSReplaced from '../_shared/RSReplaced/main.js';
 import KOMDeck from '../_shared/KOMDeck/main.js';
 import KOMCard from '../_shared/KOMCard/main.js';
 import KOMSpacing from '../_shared/KOMSpacing/main.js';
@@ -61,10 +62,11 @@ const mod = {
 	_ValueHoldCards: [],
 	_ValueHoldSpacings: [],
 	
-	_ValueCloudToolbarHidden: true,
+	_ValueReplaced: RSReplaced.RSReplacedList(),
 
 	_ValueSpacingUpdateThrottleMap: {},
 	_ValueDeckFiguresThrottleMap: {},
+	_ValueDeckIsStaleMap: {},
 	_ValueDeckCachingEnabled: false,
 
 	_ValueSpeechAvailable: 'speechSynthesis' in window,
@@ -183,7 +185,7 @@ const mod = {
 			ParamSpecUI: OLSK_SPEC_UI(),
 		}));
 
-		if (mod._ValueZDRWrap.ZDRStorageProtocol === zerodatawrap.ZDRProtocolRemoteStorage()) {
+		if (['remotestorage', undefined].includes(mod._ValueStorage.client.backend)) {
 			items.push(...OLSKRemoteStorage.OLSKRemoteStorageRecipes({
 				ParamStorage: mod._ValueZDRWrap.ZDRStorageClient(),
 				OLSKLocalized,
@@ -277,7 +279,7 @@ const mod = {
 								return;
 							}
 
-							mod.ZDRSchemaDispatchSyncCreateSpacing(spacing);
+							mod.StorageDidChange({ origin: 'remote', relativePath: KOMDeck.KOMDeckObjectPath({ KOMDeckID: 'FakeDeckID' }) });
 						});
 					},
 				},
@@ -293,14 +295,14 @@ const mod = {
 								return;
 							}
 
-							mod.ZDRSchemaDispatchSyncUpdateSpacing(spacing);
+							mod.StorageDidChange({ origin: 'remote', relativePath: KOMDeck.KOMDeckObjectPath({ KOMDeckID: 'FakeDeckID' }) });
 						});
 					},
 				},
 				{
 					LCHRecipeName: 'FakeZDRSchemaDispatchSyncDeleteSpacing',
 					LCHRecipeCallback: function FakeZDRSchemaDispatchSyncDeleteSpacing () {
-						return mod.ZDRSchemaDispatchSyncDeleteSpacing(mod.FakeSpacingObjectValid());
+						return mod.StorageDidChange({ origin: 'remote', relativePath: KOMDeck.KOMDeckObjectPath({ KOMDeckID: 'FakeDeckID' }) });
 					},
 				},
 				{
@@ -665,6 +667,8 @@ const mod = {
 		mod._ValueBrowseVisible = false;
 
 		mod.ValueBrowseCards([]);
+
+		mod.ReactDeckIfStale(mod._ValueDeckSelected);
 	},
 
 	KOMBrowseInfoDispatchRead () {
@@ -701,6 +705,8 @@ const mod = {
 		mod._ValueDeckSelected = await mod.ReactDeckFigures(mod._ValueDeckSelected); // #purge-svelte-force-update
 
 		mod._ValuePlayVisible = false;
+
+		mod.ReactDeckIfStale(mod._ValueDeckSelected);
 	},
 
 	async OLSKTransportDispatchImportJSON (inputData) {
@@ -727,25 +733,6 @@ const mod = {
 		return mod._OLSKTransportDispatchExportInput(mod._ValueDecksAll);
 	},
 
-	async OLSKCloudFormDispatchSubmit (inputData) {
-		const protocol = zerodatawrap.ZDRPreferenceProtocolConnect(inputData);
-		(zerodatawrap.ZDRPreferenceProtocolMigrate() ? await mod.DataStorageClient(protocol) : mod._ValueZDRWrap).ZDRCloudConnect(inputData);
-	},
-
-	OLSKCloudDispatchRenew () {
-		mod._ValueZDRWrap.ZDRCloudReconnect(mod._ValueCloudIdentity);
-	},
-
-	OLSKCloudStatusDispatchDisconnect () {
-		mod._ValueZDRWrap.ZDRCloudDisconnect();
-
-		mod._ValueCloudIdentity = null;
-
-		zerodatawrap.ZDRPreferenceProtocolClear();
-
-		localStorage.clear();
-	},
-
 	ZDRParamDispatchError (error) {
 		mod._ValueCloudErrorText = error.message;
 	},
@@ -755,8 +742,9 @@ const mod = {
 	},
 
 	ZDRParamDispatchConnected (identity, token) {
-		mod._ValueCloudIdentity = identity;
-		mod._ValueCloudToken = token;
+		// Not every storage has an address for its users
+		mod._ValueCloudIdentity = identity || (identity === null ? null : mod._ValueStorage.client.backend);
+		mod._ValueCloudErrorText = null;
 	},
 
 	ZDRParamDispatchOnline () {
@@ -773,24 +761,6 @@ const mod = {
 
 	ZDRParamDispatchSyncDidStop () {
 		mod._ValueIsSyncing = false;
-	},
-
-	OLSKCloudStatusDispatchSyncStart () {
-		if (mod._ValueZDRWrap.ZDRStorageProtocol !== zerodatawrap.ZDRProtocolRemoteStorage()) {
-			return;
-		}
-
-		mod._ValueZDRWrap.ZDRStorageClient().startSync();
-
-		mod.ZDRParamDispatchSyncDidStart();
-	},
-
-	OLSKCloudStatusDispatchSyncStop () {
-		if (mod._ValueZDRWrap.ZDRStorageProtocol !== zerodatawrap.ZDRProtocolRemoteStorage()) {
-			return;
-		}
-
-		mod._ValueZDRWrap.ZDRStorageClient().stopSync();
 	},
 
 	OLSKAppToolbarDispatchApropos () {
@@ -830,7 +800,7 @@ const mod = {
 	},
 
 	OLSKAppToolbarDispatchCloud () {
-		mod._ValueCloudToolbarHidden = !mod._ValueCloudToolbarHidden;
+		mod._ValueStorage.toggle();
 	},
 
 	OLSKAppToolbarDispatchLauncher () {
@@ -890,21 +860,143 @@ const mod = {
 		mod.ReactDeckFiguresThrottled(inputData.KOMCardDeckID);
 	},
 
-	ZDRSchemaDispatchSyncConflictCard (inputData) {
-		setTimeout(async function () {
-			mod.ZDRSchemaDispatchSyncUpdateCard(await mod._ValueZDRWrap.App.KOMCard.KOMCardUpdate(OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(OLSKRemoteStorage.OLSKRemoteStorageChangeDelegateConflictSelectRecent(inputData))));
-		}, OLSK_SPEC_UI() ? 0 : 500);
+	// rs.js kept the version of the storage. Show it, and offer the one made here.
+	ZDRSchemaDispatchSyncConflictCard ({ oldValue, newValue }) {
+		const mine = oldValue || null;
+		const now = newValue || null;
+
+		if (!mine && !now) {
+			return;
+		}
+
+		mod._ValueReplaced = RSReplaced.RSReplacedAdd({
+			key: KOMCard.KOMCardObjectPath(now || mine),
+			name: (now || mine).KOMCardFrontText,
+			mine,
+			now,
+		});
+
+		mod[!now ? 'ZDRSchemaDispatchSyncDeleteCard' : (mine ? 'ZDRSchemaDispatchSyncUpdateCard' : 'ZDRSchemaDispatchSyncCreateCard')](now || mine);
 	},
 
-	ZDRSchemaDispatchSyncCreateSpacing (inputData) {
-		mod.ReactDeckFiguresThrottled(inputData.$KOMSpacingDeckID);
+	ZDRSchemaDispatchSyncConflictDeck ({ oldValue, newValue }) {
+		const mine = oldValue || null;
+		const now = newValue || null;
+
+		if (!mine && !now) {
+			return;
+		}
+
+		mod._ValueReplaced = RSReplaced.RSReplacedAdd({
+			key: KOMDeck.KOMDeckObjectPath(now || mine),
+			name: (now || mine).KOMDeckName,
+			mine,
+			now,
+		});
+
+		mod[now ? 'ZDRSchemaDispatchSyncUpdateDeck' : 'ZDRSchemaDispatchSyncDeleteDeck'](now || mine);
 	},
 
-	ZDRSchemaDispatchSyncUpdateSpacing (inputData) {
-		mod.ReactDeckFiguresThrottled(inputData.$KOMSpacingDeckID);
+	async RSReplacedDispatchRestore (inputData) {
+		const isCard = !!(inputData.mine || inputData.now).KOMCardID;
+		const mine = OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(inputData.mine);
+		const now = OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(inputData.now);
+
+		if (isCard && mine) {
+			await mod._ValueZDRWrap.App.KOMCard.KOMCardUpdate(mine);
+			mod[now ? 'ZDRSchemaDispatchSyncUpdateCard' : 'ZDRSchemaDispatchSyncCreateCard'](mine);
+		}
+
+		if (isCard && !mine) {
+			await mod._ValueZDRWrap.App.KOMCard.KOMCardDelete(now);
+			mod.ZDRSchemaDispatchSyncDeleteCard(now);
+		}
+
+		if (!isCard && mine) {
+			await mod._ValueZDRWrap.App.KOMDeck.KOMDeckUpdate(mine);
+			await mod.ZDRSchemaDispatchSyncUpdateDeck(mine);
+		}
+
+		if (!isCard && !mine) {
+			await mod._ValueZDRWrap.App.KOMDeck.KOMDeckDelete(now);
+			await mod.ZDRSchemaDispatchSyncDeleteDeck(now);
+		}
+
+		mod.RSReplacedDispatchForget(inputData);
 	},
 
-	ZDRSchemaDispatchSyncDeleteSpacing (inputData) {},
+	RSReplacedDispatchForget (inputData) {
+		mod._ValueReplaced = RSReplaced.RSReplacedForget(inputData.key);
+	},
+
+	ZDRSchemaDispatchSyncSetting () {
+		OLSKThrottle.OLSKThrottleMappedTimeout(mod._ValueDeckFiguresThrottleMap, 'KOMSetting', {
+			OLSKThrottleDuration: 500,
+			OLSKThrottleCallback: mod.SetupSettingsAll,
+		});
+	},
+
+	// zerodatawrap does not pass on changes to spacings, so these come from rs.js itself.
+	StorageDidPrepare (rs) {
+		rs.kommit.privateClient.on('change', mod.StorageDidChange);
+
+		rs.on('disconnected', mod.StorageDidDisconnect);
+
+		rs.on('sync-done', function (event) {
+			if (event && event.completed) {
+				mod._ValueCloudErrorText = null;
+			}
+		});
+	},
+
+	StorageDidChange (event) {
+		const deckID = KOMReviewLogic.KOMReviewDeckIDFromPath(event.relativePath);
+
+		if (!['remote', 'conflict'].includes(event.origin) || !deckID) {
+			return;
+		}
+
+		if (event.origin === 'conflict' && event.relativePath.match(/\/spacing-\w+$/) && event.oldValue && event.newValue) {
+			mod.StorageDidConflictSpacing(event);
+		}
+
+		mod._ValueDeckIsStaleMap[deckID] = true;
+
+		mod.ReactDeckFiguresThrottled(deckID);
+	},
+
+	StorageDidConflictSpacing (event) {
+		const now = OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(event.newValue);
+		const combined = KOMReviewLogic.KOMReviewSpacingCombine(OLSKRemoteStorage.OLSKRemoteStoragePostJSONParse(event.oldValue), now);
+
+		if (combined.KOMSpacingChronicles.length === now.KOMSpacingChronicles.length) {
+			return;
+		}
+
+		// Not while rs.js is still storing the other version
+		setTimeout(function () {
+			return mod._ValueZDRWrap.App.ZDRStorageWriteObject(event.relativePath, combined);
+		}, 100);
+	},
+
+	async StorageDidDisconnect () {
+		mod._ValueCloudIdentity = null;
+		mod._ValueCloudErrorText = null;
+
+		// rs.js removed its copy of the storage from this device
+		window.localStorage.removeItem('KOM_REVIEW_CACHE_DeckFiguresMap');
+		mod._ValueReplaced.forEach(mod.RSReplacedDispatchForget);
+
+		mod._ValuePlayVisible = false;
+		mod._ValueBrowseVisible = false;
+		mod.ControlDeckSelect(null);
+
+		mod._ValueDeckSelectedObjectsMap = {};
+		mod._ValueCacheDeckFiguresMap = {};
+
+		await mod.SetupSettingsAll();
+		await mod.SetupValueDecksAll();
+	},
 
 	// REACT
 
@@ -987,19 +1079,31 @@ const mod = {
 		}))[deck.KOMDeckID]);
 	},
 
-	ReactDeckFiguresThrottled (inputData) {
-		const deck = mod._ValueDecksAll.filter(function (e) {
-			return e.KOMDeckID === inputData;
-		}).pop();
-
-		if (!deck) {
-			return;
+	ReactDeckIfStale (inputData) {
+		if (mod._ValueDeckIsStaleMap[inputData.KOMDeckID]) {
+			mod.ReactDeckFiguresThrottled(inputData.KOMDeckID);
 		}
+	},
 
+	ReactDeckFiguresThrottled (inputData) {
 		OLSKThrottle.OLSKThrottleMappedTimeout(mod._ValueDeckFiguresThrottleMap, inputData, {
-			OLSKThrottleDuration: OLSK_SPEC_UI() ? 0 : 500,
+			OLSKThrottleDuration: OLSK_SPEC_UI() ? 0 : 1000,
 			async OLSKThrottleCallback () {
-				await mod.ReactDeckFigures(deck); // #purge-svelte-force-update
+				// These hold on to the cards they were opened with. Closing them comes back here.
+				if (mod._ValueBrowseVisible || mod._ValuePlayVisible) {
+					return;
+				}
+
+				if (mod._ValueDeckIsStaleMap[inputData]) {
+					delete mod._ValueDeckIsStaleMap[inputData];
+					delete mod._ValueDeckSelectedObjectsMap[inputData];
+				}
+
+				await Promise.all(mod._ValueDecksAll.concat(mod._ValueDeckSelected || []).filter(function (e) {
+					return e.KOMDeckID === inputData;
+				}).map(mod.ReactDeckFigures));
+
+				mod._ValueDeckSelected = mod._ValueDeckSelected; // #purge-svelte-force-update
 			},
 		});
 	},
@@ -1025,7 +1129,10 @@ const mod = {
 	DataStorageClient (inputData) {
 		return zerodatawrap.ZDRWrap({
 			ZDRParamLibrary: (function() {
-				return RemoteStorage;
+				return (mod._ValueStorage = RSStorage.RSStorageSetup({
+					callbackPath: '/review',
+					onClient: mod.StorageDidPrepare,
+				})).library;
 			})(),
 			ZDRParamScopes: [{
 				ZDRScopeKey: 'App',
@@ -1036,6 +1143,7 @@ const mod = {
 						ZDRSchemaDispatchSyncCreate: mod.ZDRSchemaDispatchSyncCreateDeck,
 						ZDRSchemaDispatchSyncUpdate: mod.ZDRSchemaDispatchSyncUpdateDeck,
 						ZDRSchemaDispatchSyncDelete: mod.ZDRSchemaDispatchSyncDeleteDeck,
+						ZDRSchemaDispatchSyncConflict: mod.ZDRSchemaDispatchSyncConflictDeck,
 					}),
 					Object.assign(KOMCard, {
 						ZDRSchemaDispatchSyncCreate: mod.ZDRSchemaDispatchSyncCreateCard,
@@ -1043,12 +1151,13 @@ const mod = {
 						ZDRSchemaDispatchSyncDelete: mod.ZDRSchemaDispatchSyncDeleteCard,
 						ZDRSchemaDispatchSyncConflict: mod.ZDRSchemaDispatchSyncConflictCard,
 					}),
-					Object.assign(KOMSpacing, {
-						ZDRSchemaDispatchSyncCreate: mod.ZDRSchemaDispatchSyncCreateSpacing,
-						ZDRSchemaDispatchSyncUpdate: mod.ZDRSchemaDispatchSyncUpdateSpacing,
-						ZDRSchemaDispatchSyncDelete: mod.ZDRSchemaDispatchSyncDeleteSpacing,
+					KOMSpacing,
+					Object.assign(KOMSetting, {
+						ZDRSchemaDispatchSyncCreate: mod.ZDRSchemaDispatchSyncSetting,
+						ZDRSchemaDispatchSyncUpdate: mod.ZDRSchemaDispatchSyncSetting,
+						ZDRSchemaDispatchSyncDelete: mod.ZDRSchemaDispatchSyncSetting,
+						ZDRSchemaDispatchSyncConflict: mod.ZDRSchemaDispatchSyncSetting,
 					}),
-					KOMSetting,
 					KOMTransport,
 					],
 			}],
@@ -1142,7 +1251,7 @@ import KOMPlay from '../sub-play/main.svelte';
 import OLSKAppToolbar from 'OLSKAppToolbar';
 import OLSKServiceWorkerView from '../_shared/__external/OLSKServiceWorker/main.svelte';
 import OLSKInstall from 'OLSKInstall';
-import OLSKCloud from 'OLSKCloud';
+import RSReplacedView from '../_shared/RSReplaced/main.svelte';
 import OLSKPointer from 'OLSKPointer';
 import OLSKWebView from 'OLSKWebView';
 import OLSKModalView from 'OLSKModalView';
@@ -1207,24 +1316,11 @@ import OLSKApropos from 'OLSKApropos';
 {#if !mod._ValuePlayVisible }
 	<footer class="KOMReviewViewportFooter OLSKMobileViewFooter">
 
-	{#if !mod._ValueCloudToolbarHidden }
-		<div class="KOMReviewCloudToolbar OLSKToolbar OLSKToolbarJustify OLSKCommonEdgeTop">
-			<div class="OLSKToolbarElementGroup"></div>
-
-			<div class="OLSKToolbarElementGroup">
-				<OLSKCloud
-					OLSKCloudErrorText={ mod._ValueCloudErrorText }
-					OLSKCloudDispatchRenew={ mod.OLSKCloudDispatchRenew }
-					OLSKCloudFormDispatchSubmit={ mod.OLSKCloudFormDispatchSubmit }
-					OLSKCloudStatusIdentityText={ mod._ValueCloudIdentity }
-					OLSKCloudStatusIsSyncing={ mod._ValueIsSyncing }
-					OLSKCloudStatusDispatchSyncStart={ mod.OLSKCloudStatusDispatchSyncStart }
-					OLSKCloudStatusDispatchSyncStop={ mod.OLSKCloudStatusDispatchSyncStop }
-					OLSKCloudStatusDispatchDisconnect={ mod.OLSKCloudStatusDispatchDisconnect }
-					/>
-			</div>
-		</div>
-	{/if}
+	<RSReplacedView
+		RSReplacedItems={ mod._ValueReplaced }
+		RSReplacedDispatchRestore={ mod.RSReplacedDispatchRestore }
+		RSReplacedDispatchForget={ mod.RSReplacedDispatchForget }
+		/>
 
 	<OLSKAppToolbar
 		OLSKAppToolbarDispatchApropos={ mod.OLSKAppToolbarDispatchApropos }
