@@ -29,6 +29,21 @@ test('a deck and a card are saved and show on another device', async ({ page, st
 	await expect(other.locator('.KOMBrowseInfoFormRearTextField')).toHaveValue('hello');
 });
 
+test('an edit from another device shows in the list and in the open card', async ({ page, storage }) => {
+	await start(page, storage);
+	await createCard(page, 'merci', 'thanks');
+	await expect.poll(() => cards(storage).map((e) => storage.json(e).KOMCardRearText).sort()).toEqual(['hello', 'thanks']);
+
+	for (const path of cards(storage)) {
+		const card = storage.json(path);
+		await storage.write(path, { ...card, KOMCardFrontText: card.KOMCardFrontText + '!', KOMCardRearText: card.KOMCardRearText + '!' });
+	}
+
+	await expect(page.locator('.OLSKCollectionItem', { hasText: 'bonjour!' })).toBeVisible();
+	await expect(page.locator('.OLSKCollectionItem', { hasText: 'merci!' })).toBeVisible();
+	await expect(page.locator('.KOMBrowseInfoFormRearTextField')).toHaveValue('thanks!');
+});
+
 test('an answer reaches a device that has the deck open', async ({ page, storage, newDevice }) => {
 	await start(page, storage);
 	await closeCards(page);

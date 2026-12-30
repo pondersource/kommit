@@ -37,7 +37,7 @@ module.exports = {
 		await page.locator('.KOMReviewDetailPlayButton').click();
 		await page.waitForTimeout(300); // Kommit draws the first card again after 200 ms
 		await page.locator('.KOMPlayFlipButton').click();
-		await page.locator('.KOMPlayResponseButtonGood').click();
+		await page.locator('.KOMPlayResponseButtonNext').click();
 		await page.locator('.KOMPlayToolbarDoneButton').click();
 		await page.locator('.KOMReviewDetail').waitFor();
 	},

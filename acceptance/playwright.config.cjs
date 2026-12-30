@@ -13,7 +13,8 @@ module.exports = defineConfig({
 		actionTimeout: 10_000,
 		trace: 'retain-on-failure',
 		permissions: ['microphone'],
-		launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+		// OLSK apps switch on their test mode for a browser that calls itself HeadlessChrome
+		launchOptions: { args: ['--user-agent=Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36', '--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
 	},
 	webServer: [
 		{ command: 'node serve.cjs ../dist 8107', url: 'http://localhost:8107/review' },

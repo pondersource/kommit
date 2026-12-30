@@ -5,8 +5,8 @@
 modified Hippocratic License).
 
 **Not settled yet:** the OLSK packages that Kommit is built with
-(<https://github.com/olsk>) have no license file and no license field, and a
-built site contains parts of them. Do not publish a build of this fork until
+(<https://github.com/olsk>) and the `launchlet` package have no license file and
+no license field, and a built site contains parts of them. Do not publish a build of this fork until
 their author has said under which terms they may be passed on.
 
 This notice records the source license and the status of the Ponder Source
