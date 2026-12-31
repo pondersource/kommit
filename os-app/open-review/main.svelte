@@ -1344,7 +1344,7 @@ import OLSKApropos from 'OLSKApropos';
 
 <OLSKModalView OLSKModalViewTitleText={ OLSKLocalized('OLSKAproposHeadingText') } bind:this={ mod._OLSKModalView } OLSKModalViewIsCapped={ true }>
 	<OLSKApropos
-		OLSKAproposFeedbackValue={ `javascript:window.location.href = window.atob('${ window.btoa(OLSKFormatted(window.atob('OLSK_APROPOS_FEEDBACK_EMAIL_SWAP_TOKEN'), 'ROCO_SHARED_PROJECT_ID_SWAP_TOKEN')) }')` }
+		OLSKAproposFeedbackValue={ 'OLSK_REPO_URL_SWAP_TOKEN/issues' }
 		/>
 </OLSKModalView>
 

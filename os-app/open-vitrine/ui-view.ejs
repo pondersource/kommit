@@ -56,34 +56,13 @@ locals.OLSKPagePublicConstants = {
 <h1 class="KOMVitrineDeeperHeading"><%= OLSKLocalized('OLSKWordingDeeperHeading') %></h1>
 
 <dl class="KOMVitrineGlossary OLSKDecorGlossary">
-	<h2 class="KOMVitrineGlossaryHeading"><%= OLSKLocalized('KOMVitrineGlossaryHeadingText') %></h2>
-	
 	<dt><a href="https://utopia.rosano.ca/language-transfer-the-thinking-method/">Language Transfer & The Thinking Method</a></dt>
 	<dd>No writing? No memorizing? The teacher claims he can't really speak the language? How could this make sense?</dd>
-	
-	<dt><a class="KOMVitrineGlossaryThaiLink" href="<%= process.env.KOM_VITRINE_THAI_URL %>"><%= OLSKLocalized('KOMVitrineGlossaryThaiLinkText') %></a></dt>
-	<dd class="KOMVitrineGlossaryThaiBlurb"><%= OLSKLocalized('KOMVitrineGlossaryThaiBlurbText') %></dd>
-	
-	<dt><a class="KOMVitrineGlossaryFamilyLink" href="<%= process.env.KOM_VITRINE_FAMILY_URL %>"><%= OLSKLocalized('KOMVitrineGlossaryFamilyLinkText') %></a></dt>
-	<dd class="KOMVitrineGlossaryFamilyBlurb"><%= OLSKLocalized('KOMVitrineGlossaryFamilyBlurbText') %></dd>
-	
-	<dt><a class="KOMVitrineGlossaryFriendsLink" href="<%= process.env.KOM_VITRINE_FRIENDS_URL %>"><%= OLSKLocalized('KOMVitrineGlossaryFriendsLinkText') %></a></dt>
-	<dd class="KOMVitrineGlossaryFriendsBlurb"><%= OLSKLocalized('KOMVitrineGlossaryFriendsBlurbText') %></dd>
-
-	<dt><a class="KOMVitrineGlossaryPortugueseLink" href="<%= process.env.KOM_VITRINE_PORTUGUESE_URL %>"><%= OLSKLocalized('KOMVitrineGlossaryPortugueseLinkText') %></a></dt>
-	<dd class="KOMVitrineGlossaryPortugueseBlurb"><%= OLSKLocalized('KOMVitrineGlossaryPortugueseBlurbText') %></dd>
-
-	<h2 class="KOMVitrineGlossaryInfiniteHeading"><%= OLSKLocalized('KOMVitrineGlossaryInfiniteHeadingText') %></h2>
-	<iframe class="KOMVitrineInfiniteVideo" src="<%= process.env.KOM_VITRINE_INFINITE_URL %>" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 	
 	<%- include('../../node_modules/ROCOGlossary/main.ejs', {
 		ROCOGlossaryHeadingEnabled: true
 	}) %>
 </dl>
-
-<script src="https://pkg.rosano.ca/gazette/master/main.js" data-gazette></script>
-
-<script src="https://pkg.rosano.ca/feedbox/master/main.js" data-feedbox></script>
 
 <%- include('../../node_modules/OLSKEdit/main.ejs', {
 	OLSKEditURL: process.env.OLSK_REPO_URL,

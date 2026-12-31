@@ -15,3 +15,7 @@ dist
 
 # TESTS
 test-results
+
+# WORKFLOW
+atomic-storage-source
+atomic-sdk-source
