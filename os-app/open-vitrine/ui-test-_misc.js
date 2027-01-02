@@ -102,62 +102,6 @@ describe('KOMVitrine_Misc', function () {
 		
 	});
 
-	describe('KOMVitrineGlossaryThaiLink', function test_KOMVitrineGlossaryThaiLink () {
-
-		it('sets href', function () {
-			browser.assert.attribute(KOMVitrineGlossaryThaiLink, 'href', process.env.KOM_VITRINE_THAI_URL);
-		});
-
-	});
-
-	describe('KOMVitrineGlossaryFamilyLink', function test_KOMVitrineGlossaryFamilyLink () {
-
-		it('sets href', function () {
-			browser.assert.attribute(KOMVitrineGlossaryFamilyLink, 'href', process.env.KOM_VITRINE_FAMILY_URL);
-		});
-
-	});
-
-	describe('KOMVitrineGlossaryFriendsLink', function test_KOMVitrineGlossaryFriendsLink () {
-
-		it('sets href', function () {
-			browser.assert.attribute(KOMVitrineGlossaryFriendsLink, 'href', process.env.KOM_VITRINE_FRIENDS_URL);
-		});
-
-	});
-
-	describe('KOMVitrineGlossaryPortugueseLink', function test_KOMVitrineGlossaryPortugueseLink () {
-
-		it('sets href', function () {
-			browser.assert.attribute(KOMVitrineGlossaryPortugueseLink, 'href', process.env.KOM_VITRINE_PORTUGUESE_URL);
-		});
-
-	});
-
-	describe('KOMVitrineInfiniteVideo', function test_KOMVitrineInfiniteVideo () {
-
-		it('sets src', function () {
-			browser.assert.attribute(KOMVitrineInfiniteVideo, 'src', process.env.KOM_VITRINE_INFINITE_URL);
-		});
-
-		it('sets allow', function () {
-			browser.assert.attribute(KOMVitrineInfiniteVideo, 'allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
-		});
-
-		it('sets allowfullscreen', function () {
-			browser.assert.attribute(KOMVitrineInfiniteVideo, 'allowfullscreen', '');
-		});
-
-	});
-
-	describe('ROCOGazette', function test_ROCOGazette () {
-
-		it('sets ROCOBulletinProject', function () {
-			browser.assert.attribute('.ROCOBulletinProjectField', 'value', 'Kommit');
-		});
-
-	});
-
 	describe('OLSKEdit', function test_OLSKEdit () {
 
 		it('sets OLSKEditURL', function () {

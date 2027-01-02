@@ -1,6 +1,6 @@
 <div class="OLSKDecorNotice">
 
-This document is a work-in-progress. Feel free to reach out on [Mastodon](https://rosano.ca/mastodon) or [Bluesky](https://rosano.ca/bluesky).
+This is [Ponder Source](https://pondersource.com)'s version of [Kommit](https://kommit.rosano.ca) by [Rosano](https://rosano.ca). Something wrong or unclear? Tell us [on GitHub](https://github.com/pondersource/kommit/issues).
 
 </div>
 
@@ -76,7 +76,7 @@ On the left side of the interface, you can create, search, and select cards. On 
 
 <div class="OLSKDecorNotice">
 
-Editing the same card on multiple devices at the same time can result in data loss. Editing different cards or playing the game while editing cards should be safe.
+If you edit the same card on two devices at the same time, the version that was saved first stays. The other device shows a notice, where you can choose *Use my version*. Editing different cards or playing the game while editing cards is safe.
 
 </div>
 
@@ -229,10 +229,8 @@ This web app can be 'installed' and used as if it were a native mobile app (with
 2. Tap the More button <img height="22" valign="middle" alt="More button icon" src="/_shared/__external/OLSKUIAssets/_OLSKSharedAndroidMore.svg" />
 3. Tap *Add to home screen*
 
-# What are remoteStorage and Fission?
+# Where are my cards saved?
 
-[remoteStorage](https://remotestorage.io) and [Fission](https://fission.codes) are open protocols for synchronizing data between multiple devices. Both take the level of control and flexibility of something like email and bring it to your personal data. You could think of it as a USB key for your documents that you can plug into websites to work on your stuff.
+Your cards are saved in your browser. To use them on several devices, press the cloud button and connect a storage of your own. You could think of it as a USB key for your documents that you can plug into websites to work on your stuff.
 
-You can get a remoteStorage account for free from [5apps](https://5apps.com/storage/) or [host your own](https://remotestorage.io/servers).
-
-You can get a Fission account for free from [Fission Auth](https://auth.fission.codes) or [setup your own server](https://github.com/fission/fission).
+You can get a [remoteStorage](https://remotestorage.io) account for free from [5apps](https://5apps.com/storage/), or [host your own](https://remotestorage.io/servers). The other choices in the list are open protocols too, such as [Solid](https://solidproject.org), or an account that you may already have.

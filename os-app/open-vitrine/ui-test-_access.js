@@ -15,18 +15,7 @@ Object.entries({
 	
 	KOMVitrineDeeperHeading: '.KOMVitrineDeeperHeading',
 	KOMVitrineGlossary: '.KOMVitrineGlossary',
-	KOMVitrineGlossaryHeading: '.KOMVitrineGlossaryHeading',
-	KOMVitrineGlossaryThaiLink: '.KOMVitrineGlossaryThaiLink',
-	KOMVitrineGlossaryThaiBlurb: '.KOMVitrineGlossaryThaiBlurb',
-	KOMVitrineGlossaryFamilyLink: '.KOMVitrineGlossaryFamilyLink',
-	KOMVitrineGlossaryFamilyBlurb: '.KOMVitrineGlossaryFamilyBlurb',
-	KOMVitrineGlossaryFriendsLink: '.KOMVitrineGlossaryFriendsLink',
-	KOMVitrineGlossaryFriendsBlurb: '.KOMVitrineGlossaryFriendsBlurb',
-	KOMVitrineGlossaryPortugueseLink: '.KOMVitrineGlossaryPortugueseLink',
-	KOMVitrineGlossaryPortugueseBlurb: '.KOMVitrineGlossaryPortugueseBlurb',
 	
-	KOMVitrineGlossaryInfiniteHeading: '.KOMVitrineGlossaryInfiniteHeading',
-	KOMVitrineInfiniteVideo: '.KOMVitrineInfiniteVideo',
 
 	KOMVitrineSupportHeading: '.KOMVitrineSupportHeading',
 	KOMVitrineSupportBlurb: '.KOMVitrineSupportBlurb',
@@ -96,60 +85,12 @@ describe('KOMVitrine_Access', function () {
 		browser.assert.elements(KOMVitrineGlossary, 1);
 	});
 
-	it('shows KOMVitrineGlossaryHeading', function () {
-		browser.assert.elements(KOMVitrineGlossaryHeading, 1);
-	});
-
-	it('shows KOMVitrineGlossaryThaiLink', function () {
-		browser.assert.elements(KOMVitrineGlossaryThaiLink, 1);
-	});
-
-	it('shows KOMVitrineGlossaryThaiBlurb', function () {
-		browser.assert.elements(KOMVitrineGlossaryThaiBlurb, 1);
-	});
-
-	it('shows KOMVitrineGlossaryFamilyLink', function () {
-		browser.assert.elements(KOMVitrineGlossaryFamilyLink, 1);
-	});
-
-	it('shows KOMVitrineGlossaryFamilyBlurb', function () {
-		browser.assert.elements(KOMVitrineGlossaryFamilyBlurb, 1);
-	});
-
-	it('shows KOMVitrineGlossaryFriendsLink', function () {
-		browser.assert.elements(KOMVitrineGlossaryFriendsLink, 1);
-	});
-
-	it('shows KOMVitrineGlossaryFriendsBlurb', function () {
-		browser.assert.elements(KOMVitrineGlossaryFriendsBlurb, 1);
-	});
-
-	it('shows KOMVitrineGlossaryPortugueseLink', function () {
-		browser.assert.elements(KOMVitrineGlossaryPortugueseLink, 1);
-	});
-
-	it('shows KOMVitrineGlossaryPortugueseBlurb', function () {
-		browser.assert.elements(KOMVitrineGlossaryPortugueseBlurb, 1);
-	});
-
-	it('shows KOMVitrineGlossaryInfiniteHeading', function () {
-		browser.assert.elements(KOMVitrineGlossaryInfiniteHeading, 1);
-	});
-
-	it('shows KOMVitrineInfiniteVideo', function () {
-		browser.assert.elements(KOMVitrineInfiniteVideo, 1);
-	});
-
 	it('shows ROCOGlossary', function () {
 		browser.assert.elements('.ROCOGlossary', 1);
 	});
 
 	it('shows ROCOGlossaryHeading', function () {
 		browser.assert.elements('.ROCOGlossaryHeading', 1);
-	});
-
-	it('shows ROCOGazette', function () {
-		browser.assert.elements('.ROCOGazette', 1);
 	});
 
 	it('shows OLSKEdit', function () {
